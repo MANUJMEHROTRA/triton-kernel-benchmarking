@@ -1,1 +1,1 @@
-fp8-fused+flash+graph    B=16  pp1024  TTFT   4025.0ms (   4071 t/s) TPOT  36.32ms p99  40.07 decode  440.5 t/s total  254.0 t/s
+fp8-fused+flash+graph    B=16  pp1024  TTFT   2026.3ms (   8086 t/s) TPOT  17.24ms p99  17.48 decode  927.9 t/s total  485.7 t/s

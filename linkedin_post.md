@@ -31,44 +31,57 @@ Code and full numbers: https://github.com/MANUJMEHROTRA/triton-kernel-benchmarki
 
 ---
 
-# Post 2: custom kernels vs vLLM (attach results/6_batch.png)
+# Post 2: custom kernels vs vLLM (attach results/6_batch.png, then results/4_vllm.png)
 
-I beat vLLM with 5 custom GPU kernels.
+vLLM (or any serving engine) is not automatically the fastest way to serve a model.
 
-Then I went from 1 user to 16, and found out why people use vLLM.
+While learning Triton, I wrote 5 custom kernels that beat vLLM at 1 request per batch. Then I sent 16 requests, and the throughput lead was gone. At 32, vLLM was way ahead.
 
-I took Qwen2.5-3B on a single L4 and moved it to FP8. The math got 2x faster.
+We usually pick an inference engine and assume the GPU is already at its limit. I wanted to check that on a small setup: Qwen2.5-3B, FP8, one NVIDIA L4.
 
-The model got slower. 32 ms per token became 38.
+I started with plain PyTorch and changed one thing at a time. TPOT below is for batch 1, 1,024-token prompts.
 
-The GPU wasn't slow. It was bored. It sat idle 45% of the time, waiting for the CPU to launch 2,680 tiny kernels for every single token.
+𝟭. 𝗡𝗮𝗶𝘃𝗲 𝗕𝗙𝟭𝟲: 31.8 ms
+Plain PyTorch, no tricks.
 
-So I fused them in Triton. 38 ms → 18 ms.
+𝟮. 𝗙𝗣𝟴, 𝗼𝗻𝗲 𝗸𝗲𝗿𝗻𝗲𝗹 𝗽𝗲𝗿 𝗼𝗽: 38.3 ms
+It got slower! The FP8 matmul is ~2x faster, but every quantize and dequantize became its own kernel. 2,680 launches per token, and the GPU sat idle 45% of the time.
 
-Looked like a win. Then I tried 16 requests at once.
+𝟯. 𝗙𝘂𝘀𝗲𝗱 𝗸𝗲𝗿𝗻𝗲𝗹𝘀: 18.5 ms
+This is what I fused in Triton:
+• RMSNorm + absmax + FP8 quantize
+• FP8 matmul + dequantize + bias + residual add (Q, K, V also merged into one matmul)
+• SwiGLU: gate matmul + up matmul + SiLU + multiply
+• QKV split + RoPE + KV cache write
+Launches dropped from 2,680 to 624.
 
-18 ms → 64 ms.
+𝟰. 𝗙𝗹𝗮𝘀𝗵𝗔𝘁𝘁𝗲𝗻𝘁𝗶𝗼𝗻: 15.4 ms
+The 5th kernel. It works tile by tile and never stores the full score matrix. TTFT also halved, 147 → 75 ms.
 
-Same kernels, totally different bottleneck. With 1 user, launches were the problem. With 16, it was the KV cache: my attention was making 8 copies of it, per user, per token.
+𝟱. 𝗖𝗨𝗗𝗔 𝗴𝗿𝗮𝗽𝗵: 15.1 ms
+The whole decode step replays from 1 launch. Small gain, because fusion had already fixed the launch problem. On unfused kernels, the same trick gave 32.6 → 19 ms.
 
-I wrote a FlashAttention kernel that reads the cache in place, and replayed the whole step as one CUDA graph.
+Then I moved to batch 16, and the bottleneck changed.
 
-64 ms → 17 ms.
+Batch 1 is a launch problem. Batch 16 is a memory problem.
 
-Final score against vLLM defaults:
+Weights are read once and shared by all 16 requests, but the KV cache isn't shared. My naive attention also copied it 8x to match the query heads (GQA), so with fused kernels alone TPOT went from 18.5 to 64.4 ms. Reading the cache in place inside the attention kernel fixed that: 17.2 ms.
 
-1 user: 15.1 vs 16.7 ms per token. I win.
-16 users: 488 vs 495 tokens/sec. Tie.
-First token at 16 users: 2.0 vs 1.5 sec. vLLM wins.
+𝗖𝘂𝘀𝘁𝗼𝗺 𝗸𝗲𝗿𝗻𝗲𝗹𝘀 𝘃𝘀 𝘃𝗟𝗟𝗠 𝟬.𝟯𝟱 𝗱𝗲𝗳𝗮𝘂𝗹𝘁𝘀
+• Batch 1 TTFT: 75 vs 95 ms (mine wins)
+• Batch 1 TPOT: 15.1 vs 16.7 ms (mine wins)
+• Batch 16 throughput: 488 vs 495 tok/s (basically a tie)
+• Batch 16 TTFT: 2.0 vs 1.5 s (vLLM wins)
+• Batch 32 throughput: 426 vs 678 tok/s (vLLM wins by a big margin)
 
-And vLLM does that while running a real scheduler. Mine has none.
+At 32, my prefill is the weak spot: TTFT is 6.4 s vs 3.0 s. That's what I want to look at next.
 
-Batch 1 shows you how fast your kernels are. Batch 16 shows you if your system works.
+And mine has no scheduler, no sampling and no paged KV cache. vLLM does all that, ties at 16 and pulls away at 32. That's the impressive part.
 
-What's the most misleading benchmark you've trusted?
+So for one user, there is speed left on the table. For real traffic, I'd still use vLLM.
+
+And if you only benchmark at batch 1, you may be fixing the wrong bottleneck.
+
+Here is my work: https://github.com/MANUJMEHROTRA/triton-kernel-benchmarking
 
 #LLMInference #vLLM #Triton
-
----
-First comment (keep the link out of the post):
-Code, kernels and every number: https://github.com/MANUJMEHROTRA/triton-kernel-benchmarking

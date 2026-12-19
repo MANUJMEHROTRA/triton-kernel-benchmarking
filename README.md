@@ -71,12 +71,13 @@ Same checkpoints, same prompts, same GPU, same KPI definitions.
 | vLLM FP8, eager | 45 | 157 | 449 | 608 | 1.7 s |
 | vLLM FP8, CUDA graphs only | 55 | 186 | 459 | 620 | 1.7 s |
 | vLLM FP8, default | 58 | 198 | **495** | **678** | **1.5 s** |
-| Custom optimization | **64** | not measured | 488 | not measured | 2.0 s |
+| Custom optimization | **64** | **228** | 488 | 426 | 2.0 s |
 
 ![vllm scaling](results/5_vllm_scaling.png)
 
 * **One request at a time:** this engine is faster, with 18-29% lower TTFT and 10% lower TPOT (pp1024). It has no scheduler, sampling or paged KV cache, so it also does less work.
 * **Batch 16:** throughput is a tie (488 vs 495 tok/s). This engine decodes faster (TPOT 17.2 vs 20.4 ms) but its prefill is slower (2.0 vs 1.5 s).
+* **Batch 32:** vLLM is far ahead (678 vs 426 tok/s). This engine gets slower than at batch 16, mostly in prefill (TTFT 6.4 vs 3.0 s). We have not profiled why.
 * **Inside vLLM:** FP8 instead of BF16, both at default settings, gives 35% lower TPOT. Going from eager to CUDA graphs gives 20%.
 * vLLM already merges q/k/v and gate/up in eager mode, so "eager" is not "unfused". The default level (O2) was measured as a bundle: we did not check which of its fusion passes fired.
 
@@ -92,7 +93,6 @@ The naive-attention variants do not always (55-78% token match over 32 greedy st
 * **TTFT**: prompt ids on host → first token on host. **TPOT**: (last − first) / (n − 1). **Prefill tok/s**: prompt tokens / TTFT. **Output tok/s**: end to end.
 * Random-token prompts, 128 output tokens, greedy, median of 5 runs, warm-up excluded, vLLM prefix cache off.
 * Triton's Python launcher is slower than PyTorch's C++ dispatch, which inflates the cost of unfused kernels.
-* Some batch sizes are missing for the fused variants because the sweep was cut short.
 * Run benchmarks one at a time. When two overlapped on this GPU, vLLM's TPOT doubled (17 → 36 ms). Those runs are excluded: charts and tables use `results/bench_clean.jsonl`, while new runs append to `results/bench.jsonl`.
 * `bf16-compile` is not a fair picture of `torch.compile`: it runs naive attention over a padded static cache, which is very slow at large batches.
 
