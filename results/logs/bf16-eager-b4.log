@@ -1,0 +1,1 @@
+bf16-eager               B=4   pp1024  TTFT   1872.1ms (   2188 t/s) TPOT  87.66ms p99  97.23 decode   45.6 t/s total   39.3 t/s

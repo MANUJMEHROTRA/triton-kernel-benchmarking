@@ -1,0 +1,1 @@
+fp8-unfused+flash+graph  B=16  pp1024  TTFT   3548.8ms (   4617 t/s) TPOT  21.44ms p99  23.08 decode  746.3 t/s total  326.3 t/s

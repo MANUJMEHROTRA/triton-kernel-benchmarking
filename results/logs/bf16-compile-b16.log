@@ -1,0 +1,1 @@
+bf16-compile             B=16  pp1024  TTFT   2694.8ms (   6080 t/s) TPOT 429.59ms p99 430.26 decode   37.2 t/s total   35.8 t/s

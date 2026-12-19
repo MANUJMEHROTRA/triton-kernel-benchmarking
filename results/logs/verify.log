@@ -1,0 +1,12 @@
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (309009 > 131072). Running this sequence through the model will result in indexing errors
+Loading weights:   0%|          | 0/434 [00:00<?, ?it/s]Loading weights: 100%|██████████| 434/434 [00:00<00:00, 9585.47it/s]
+hf-bf16 {'ppl': 8.384307861328125}
+bf16-eager {'batch_eq_single': 0.78125, 'ppl': 8.394416809082031, 'top1_agree_hf_bf16': 0.9815673828125, 'decode_eq_prefill': 0.9795918464660645}
+W1219 06:20:08.607000 10175 .venv/lib/python3.12/site-packages/torch/_inductor/utils.py:1806] [0/0] Not enough SMs to use max_autotune_gemm mode
+bf16-compile {'batch_eq_single': None, 'ppl': 8.394416809082031, 'top1_agree_hf_bf16': 0.9815673828125, 'decode_eq_prefill': 1.0}
+fp8-unfused {'batch_eq_single': 0.5546875, 'ppl': 8.465121269226074, 'top1_agree_hf_bf16': 0.9444580078125, 'decode_eq_prefill': 0.9795918464660645}
+fp8-unfused+flash {'batch_eq_single': 1.0, 'ppl': 8.46357536315918, 'top1_agree_hf_bf16': 0.94317626953125, 'decode_eq_prefill': 0.9591836333274841}
+fp8-unfused+flash+graph {'batch_eq_single': 1.0, 'ppl': 8.46357536315918, 'top1_agree_hf_bf16': 0.94317626953125, 'decode_eq_prefill': 0.9591836333274841}
+fp8-fused {'batch_eq_single': 0.53125, 'ppl': 8.461174964904785, 'top1_agree_hf_bf16': 0.9454345703125, 'decode_eq_prefill': 0.9387754797935486}
+fp8-fused+flash {'batch_eq_single': 1.0, 'ppl': 8.462446212768555, 'top1_agree_hf_bf16': 0.9439697265625, 'decode_eq_prefill': 0.9795918464660645}
+fp8-fused+flash+graph {'batch_eq_single': 1.0, 'ppl': 8.462446212768555, 'top1_agree_hf_bf16': 0.9439697265625, 'decode_eq_prefill': 0.9795918464660645}

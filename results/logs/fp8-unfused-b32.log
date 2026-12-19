@@ -1,0 +1,1 @@
+fp8-unfused              B=32  pp1024  TTFT  14510.0ms (   2258 t/s) TPOT 124.40ms p99 129.99 decode  257.2 t/s total  135.1 t/s

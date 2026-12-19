@@ -1,0 +1,1 @@
+fp8-fused                B=4   pp1024  TTFT    597.4ms (   6856 t/s) TPOT  24.68ms p99  25.74 decode  162.1 t/s total  137.2 t/s

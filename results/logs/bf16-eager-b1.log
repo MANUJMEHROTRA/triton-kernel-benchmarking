@@ -1,0 +1,18 @@
+USDT:2026-12-19 06:23:44 11513:11513 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-19 06:23:45 11513:11513 SyncActivityProfilerHandler.cpp:46] profiler_stop
+USDT:2026-12-19 06:23:45 11513:11513 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-19 06:23:46 11513:11513 SyncActivityProfilerHandler.cpp:46] profiler_stop
+bf16-eager               B=1   pp512   TTFT    190.3ms (   2691 t/s) TPOT  69.40ms p99  71.36 decode   14.4 t/s total   14.2 t/s
+       {'prefill': {'kernels': 2070.0, 'launches': 2070.0, 'gpu_busy_ms': 177.27}, 'decode': {'kernels': 1924.0, 'launches': 1924.0, 'gpu_busy_ms': 60.96}}
+USDT:2026-12-19 06:24:15 11513:11513 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-19 06:24:16 11513:11513 SyncActivityProfilerHandler.cpp:46] profiler_stop
+USDT:2026-12-19 06:24:16 11513:11513 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-19 06:24:17 11513:11513 SyncActivityProfilerHandler.cpp:46] profiler_stop
+bf16-eager               B=1   pp1024  TTFT    224.1ms (   4570 t/s) TPOT  32.87ms p99  69.59 decode   30.4 t/s total   29.1 t/s
+       {'prefill': {'kernels': 1998.0, 'launches': 1998.0, 'gpu_busy_ms': 220.32}, 'decode': {'kernels': 1924.0, 'launches': 1924.0, 'gpu_busy_ms': 30.4}}
+USDT:2026-12-19 06:24:59 11513:11513 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-19 06:25:03 11513:11513 SyncActivityProfilerHandler.cpp:46] profiler_stop
+USDT:2026-12-19 06:25:04 11513:11513 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-19 06:25:05 11513:11513 SyncActivityProfilerHandler.cpp:46] profiler_stop
+bf16-eager               B=1   pp2048  TTFT    747.1ms (   2741 t/s) TPOT  55.04ms p99  79.57 decode   18.2 t/s total   16.9 t/s
+       {'prefill': {'kernels': 1998.0, 'launches': 1998.0, 'gpu_busy_ms': 1221.32}, 'decode': {'kernels': 1924.0, 'launches': 1924.0, 'gpu_busy_ms': 66.46}}
